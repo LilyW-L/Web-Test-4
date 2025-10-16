@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>THE EAVE</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
+
+  <style>
+    html, body { margin: 0; font-family: 'Raleway', sans-serif; background:#000; }
+    body.no-scroll { overflow: hidden; }
+
+    .horizontal-container {
+        display: flex;
+        flex-direction: row;
+        width: 200vw;
+        position: relative;
+        transform: translateX(0);
+        transition: transform 1.5s ease-out;
+        height: auto;
+    }
+
+    .hero {
+        position: relative;
+        min-width: 100vw;
+        height: auto;
+        overflow: visible;
+    }
+
+    .bg-image {
+        width: 100%;
+        height: auto;
+        display: block;
+        position: relative;
+        z-index: 0;
+    }
+
+    .hero__brand {
+      position: absolute; top: 1rem; left: 1rem; color:#fff; z-index:3;
+      font-weight:600; letter-spacing:.06em; font-size: clamp(.9rem,2vw,1.25rem);
+    }
+
+    .content {
+      position: absolute; top: 8%; left: 50%; transform: translateX(-50%);
+      color:#fff; z-index:3; padding:0 1rem; max-width:1000px; width:100%; text-align:center;
+    }
+
+    @keyframes titleFadeIn {
+        0% {
+            opacity: 0;
+            transform: translateY(50px) scale(0.95);
+        }
+        100% {
+            opacity: 0.7;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .content h1 {
+        margin: 0;
+        font-weight: 600;    /* Changed from 500 to 600 for bolder weight */
+        letter-spacing: .06em;
+        line-height: 1.2;
+        font-size: clamp(2rem, 8vw, 5rem);  /* Decreased from clamp(2.3rem, 8.5vw, 5.5rem) */
+        opacity: 0.7;
+        animation: titleFadeIn 3s ease-out forwards;  /* Changed timing function and duration */
+        transform: translate(-50%, 0);  /* Keep only this transform */
+        font-family: 'Roboto', sans-serif;
+    }
+    @supports (font-size:1cqw){ 
+        .content h1{ 
+            font-size: clamp(2rem, 8cqw, 5rem);  /* Matched container query version */
+            opacity: 0.7;
+            animation: titleFadeIn 3s ease-out forwards;  /* Match animation in container query */
+            font-weight: 600;    /* Changed here too for consistency */
+            font-family: 'Roboto', sans-serif;
+        } 
+    }
+
+    .desc, .desc--show {
+        margin-top: 1rem;
+        font-weight: 400;
+        line-height: 1.8;
+        color: #d0d0d0;
+        font-size: clamp(.8rem, 2.1vw, 1.4rem);
+    }
+
+    @supports (font-size:1cqw) {
+        .desc, .desc--show {
+            font-size: clamp(.8rem, 2.1cqw, 1.4rem);
+        }
+    }
+    .desc--show {
+      display: block;
+      animation: fadeInQuick 120ms ease forwards;
+      font-size: clamp(.65rem, 1.7vw, 1.2rem);  /* Increased from clamp(.55rem,1.5vw,1rem) */
+    }
+    @supports (font-size:1cqw) {
+        .desc--show {
+            font-size: clamp(.65rem, 1.7cqw, 1.2rem);  /* Increased size here too */
+        }
+    }
+    @keyframes fadeInQuick { to { opacity:1; } }
+
+    .pins {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 3;
+        pointer-events: none;
+    }
+
+    .pin{
+      position: absolute;
+      left: calc(var(--x,0)*1%);
+      top: calc(var(--y,0)*1%);
+      width: calc(var(--w,30)*1%);
+      border-radius:6px; transform-origin:center; opacity:.8; transform:none;
+      transition: opacity 500ms ease, transform 400ms ease;
+      pointer-events: auto;  /* Re-enable pointer events for pins */
+    }
+    .pin.reveal.in{ opacity:1; transform:none; }
+    .pin.reveal.in:hover{ opacity:1 !important; transform: scale(1.3); }
+
+    @keyframes floatCloud {
+        0% {
+            transform: translate(-50%, -50%);
+        }
+        50% {
+            transform: translate(-48%, -52%) scale(1.02);
+        }
+        100% {
+            transform: translate(-50%, -50%);
+        }
+    }
+
+    .cloud-overlay {
+        position: absolute;
+        top: 55%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 110%;
+        height: auto;
+        opacity: 0.5;
+        z-index: 2;
+        animation: floatCloud 8s ease-in-out infinite;
+    }
+
+    .cloud-overlay-2 {
+        position: absolute;
+        top: 20%;
+        left: 90%;
+        transform: translate(-50%, -50%);
+        width: 120%;
+        opacity: 0.4;
+        z-index: 2;
+        animation: floatCloud 10s ease-in-out infinite;
+        animation-delay: 2s;
+    }
+
+    .helicopter-overlay {
+        position: absolute;
+        top: 15%;
+        left: 85%;
+        transform: translate(-50%, -50%);
+        width: 20%;
+        height: auto;
+        opacity: 0.6;
+        z-index: 1;
+        filter: grayscale(100%);  /* Restored filter */
+    }
+
+    /* Update project description styles */
+    #project-desc {
+        position: relative;
+        top: 10vh;          /* Changed from 15vh to 10vh to move paragraph higher */
+        margin-top: 2rem;
+        text-align: justify;        /* Add text justification */
+        margin-left: auto;         /* Center the paragraph */
+        margin-right: auto;
+        max-width: 800px;         /* Make paragraph width smaller */
+        padding: 0 20px;          /* Add some padding on the sides */
+        letter-spacing: 0.02em;    /* Added letter spacing */
+        word-spacing: 0.1em;       /* Added word spacing */
+        line-height: 2.2;    /* Increased from 1.8 to 2.2 for more spacing between lines */
+        transition: filter 2s ease-out;  /* Increased to 2s for even slower transition */
+        will-change: filter;
+    }
+
+    #project-desc div {
+        transition: filter 0.3s ease-out;
+        will-change: filter;
+        margin-bottom: 1em;
+    }
+
+    /* Remove the old bg-image-2 class */
+    /* .bg-image-2 { ... } */
+
+    /* Add new styling for second section */
+    .second-section-container {
+        position: relative;
+        min-width: 100vw;
+        height: auto;
+        background: #000;
+    }
+
+    .second-section {
+        width: 100%;
+        height: auto;
+        display: block;
+        position: relative;
+    }
+
+    .vertical-images {
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .bg-image-bottom {
+        width: 100%;
+        height: auto;
+        display: block;
+        position: relative;
+        z-index: 0;
+        margin-top: -2px;
+        opacity: 0;
+        transition: opacity 1s ease-out;  /* Changed back from 0.5s to 1s */
+        display: none;  /* Changed back from visibility: hidden to display: none */
+    }
+
+    .overlays-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 3;
+    }
+  </style>
+</head>
+<body>
+    <div class="horizontal-container">
+        <main class="hero" id="hero">
+            <div class="hero__brand">WANLU LIU</div>
+
+            <div class="vertical-images">
+                <img class="bg-image" src="baseimage1.png" alt="Background">
+                <img class="bg-image-bottom" src="baseimage2.png" alt="Second Background">
+            </div>
+            
+            <!-- New wrapper for overlays -->
+            <div class="overlays-container">
+                <img class="helicopter-overlay" src="helicopter.gif" alt="Helicopter Animation">
+                <img class="cloud-overlay" src="cloud.png" alt="Cloud Overlay">
+                <img class="cloud-overlay cloud-overlay-2" src="cloud.png" alt="Second Cloud Overlay">
+                
+                <div class="pins">
+                  <img class="pin reveal" data-reveal="fade-left" style="--x: 5; --y: 77; --w: 24;" src="Image 1.png" alt="Image 1" loading="eager">
+                </div>
+            </div>
+
+            <div class="content">
+              <h1>THE EAVE</h1>
+
+              <!-- Remove the crawl-wrap div and keep only the static description -->
+              <p class="desc desc--show" id="project-desc">
+                The Eave is a metropolitan shelter designed to address the vulnerabilities of dense cities like New York, whose extreme infrastructure and population density were exposed during the 2020 pandemic. Serving dual functions, it operates as a regular facility in normal times and expands above ground during emergencies to provide healthcare, living space, and education programs for displaced residents. Inspired by the form of a protective umbrella, The Eave relieves overcrowded hospitals, prioritizes those in need, and supports long-term recovery by helping residents reenter the workforce—transforming individual shelter into city-scale protection.
+              </p>
+            </div>
+        </main>
+
+        <!-- Move axon image outside main hero section -->
+        <section class="second-section-container">
+            <img class="second-section" src="axon1.gif" alt="Axon Animation">
+        </section>
+    </div>
+
+  <script>
+    // Reveal pins on scroll
+    (function () {
+      if (!('IntersectionObserver' in window)) {
+        document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+        return;
+      }
+      const els = document.querySelectorAll('.reveal');
+      const io = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{
+          if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { root:null, rootMargin:'0px 0px -10% 0px', threshold:0.15 });
+      els.forEach((el,i)=>{ el.style.transitionDelay = (i*80)+'ms'; io.observe(el); });
+    })();
+  </script>
+
+  <script>
+    // Helicopter scroll animation
+    document.addEventListener('DOMContentLoaded', function() {
+        const helicopter = document.querySelector('.helicopter-overlay');
+        const initialTop = 15;
+        const maxTop = 40;
+        
+        window.addEventListener('scroll', function() {
+            const scrollPos = window.scrollY;
+            let newTop = initialTop + (scrollPos * 0.05);
+            
+            if (newTop < maxTop) {
+                helicopter.style.top = `${newTop}%`;
+            }
+        });
+    });
+  </script>
+
+  <script>
+    // Smooth scroll behavior
+    (function () {
+        const factor = 0.10; 
+        let ctrlDown = false;
+        
+        document.addEventListener('keydown', e => { 
+            if (e.ctrlKey || e.metaKey) ctrlDown = true; 
+        });
+        
+        document.addEventListener('keyup', e => { 
+            if (!e.ctrlKey && !e.metaKey) ctrlDown = false; 
+        });
+
+        window.addEventListener('wheel', function (e) {
+            if (ctrlDown) return;
+
+            const el = e.target.closest('*');
+            if (el) {
+                const style = getComputedStyle(el);
+                const canScrollY = el.scrollHeight > el.clientHeight && 
+                                 (style.overflowY === 'auto' || style.overflowY === 'scroll');
+                const canScrollX = el.scrollWidth > el.clientWidth && 
+                                 (style.overflowX === 'auto' || style.overflowX === 'scroll');
+                if (canScrollY || canScrollX) return;
+            }
+
+            e.preventDefault();
+            window.scrollBy({
+                top: e.deltaY * factor,
+                left: e.deltaX * factor,
+                behavior: 'auto'
+            });
+        }, { passive: false });
+    })();
+  </script>
+
+  <script>
+    // Paragraph blur effect
+    document.addEventListener('DOMContentLoaded', function() {
+        const paragraph = document.getElementById('project-desc');
+        const maxBlur = 5; // Maximum blur in pixels
+        
+        window.addEventListener('scroll', function() {
+            const rect = paragraph.getBoundingClientRect();
+            const viewportHeight = window.innerHeight;
+            
+            // Calculate blur based on paragraph position
+            const scrollProgress = Math.max(0, Math.min(1, 
+                (viewportHeight - rect.bottom) / viewportHeight
+            ));
+            
+            // Apply blur based on scroll position
+            const blurAmount = maxBlur * scrollProgress;
+            paragraph.style.filter = `blur(${blurAmount}px)`;
+        });
+    });
+  </script>
+
+  <script>
+    // Horizontal scroll effect with continuous scroll detection at bottom
+    document.addEventListener('DOMContentLoaded', function() {
+        const container = document.querySelector('.horizontal-container');
+        const baseImage1 = document.querySelector('.bg-image');
+        const baseImage2 = document.querySelector('.bg-image-bottom');
+        const overlays = document.querySelectorAll('.cloud-overlay, .helicopter-overlay, .pin');
+        let isScrollingHorizontally = false;
+        let scrollTimeout;
+        let horizontalComplete = false;
+        let bottomScrollStartTime = 0;
+        let lastWheelTimeAtBottom = 0;
+        let bottomWheelCheckInterval;
+        let scrollStartTime = 0;
+        let lastWheelTime = 0;
+        let wheelCheckInterval;
+        
+        baseImage1.onload = function() {
+            document.documentElement.style.height = `${baseImage1.offsetHeight}px`;
+        }
+        
+        window.addEventListener('scroll', function() {
+            const scrollY = window.scrollY;
+            const maxScroll = baseImage1.offsetHeight - window.innerHeight;
+            const scrollPercentage = scrollY / maxScroll;
+            
+            if (scrollPercentage > 0.98 && !isScrollingHorizontally && !horizontalComplete) {
+                if (!bottomWheelCheckInterval) {
+                    bottomWheelCheckInterval = setInterval(() => {
+                        if (bottomScrollStartTime > 0) {
+                            const scrollDuration = Date.now() - bottomScrollStartTime;
+                            
+                            if (scrollDuration >= 3000) {
+                                clearInterval(bottomWheelCheckInterval);
+                                bottomWheelCheckInterval = null;
+                                bottomScrollStartTime = 0;
+                                
+                                isScrollingHorizontally = true;
+                                container.style.transform = 'translateX(-100vw)';
+                                scrollStartTime = 0;
+                                lastWheelTime = 0;
+                                
+                                wheelCheckInterval = setInterval(() => {
+                                    if (scrollStartTime > 0) {
+                                        const axonScrollDuration = Date.now() - scrollStartTime;
+                                        
+                                        if (axonScrollDuration >= 2000) {
+                                            clearInterval(wheelCheckInterval);
+                                            horizontalComplete = true;
+                                            
+                                            setTimeout(() => {
+                                                isScrollingHorizontally = false;
+                                                container.style.transform = 'translateX(0)';
+                                                
+                                                setTimeout(() => {
+                                                    baseImage2.style.display = 'block';
+                                                    baseImage2.style.opacity = '1';
+                                                    document.documentElement.style.height = 'auto';
+                                                    
+                                                    overlays.forEach(overlay => {
+                                                        overlay.style.transition = 'opacity 0.3s ease-out';
+                                                        overlay.style.opacity = '0';
+                                                    });
+                                                }, 2000);
+                                            }, 1000);
+                                        }
+                                    }
+                                    
+                                    if (lastWheelTime > 0 && Date.now() - lastWheelTime > 1000) {
+                                        scrollStartTime = 0;
+                                    }
+                                }, 100);
+                            }
+                        }
+                        
+                        if (lastWheelTimeAtBottom > 0 && Date.now() - lastWheelTimeAtBottom > 1000) {
+                            bottomScrollStartTime = 0;
+                        }
+                    }, 100);
+                }
+            } else {
+                if (bottomWheelCheckInterval && !isScrollingHorizontally) {
+                    clearInterval(bottomWheelCheckInterval);
+                    bottomWheelCheckInterval = null;
+                    bottomScrollStartTime = 0;
+                    lastWheelTimeAtBottom = 0;
+                }
+            }
+        });
+        
+        window.addEventListener('wheel', function(e) {
+            const scrollY = window.scrollY;
+            const maxScroll = baseImage1.offsetHeight - window.innerHeight;
+            const scrollPercentage = scrollY / maxScroll;
+            
+            if (scrollPercentage > 0.98 && !isScrollingHorizontally && !horizontalComplete) {
+                const currentTime = Date.now();
+                lastWheelTimeAtBottom = currentTime;
+                
+                if (bottomScrollStartTime === 0) {
+                    bottomScrollStartTime = currentTime;
+                }
+            }
+            
+            if (isScrollingHorizontally && !horizontalComplete) {
+                const currentTime = Date.now();
+                lastWheelTime = currentTime;
+                
+                if (scrollStartTime === 0) {
+                    scrollStartTime = currentTime;
+                }
+            }
+        });
+    });
+  </script>
+</body>
+</html>
